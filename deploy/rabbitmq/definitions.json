@@ -1,0 +1,86 @@
+{
+  "rabbit_version": "4.1.0",
+  "rabbitmq_version": "4.1.0",
+  "product_name": "RabbitMQ",
+  "product_version": "4.1.0",
+  "vhosts": [
+    { "name": "/" }
+  ],
+  "users": [
+    {
+      "name": "payments",
+      "password": "strong-rabbit-password",
+      "tags": "administrator"
+    }
+  ],
+  "permissions": [
+    {
+      "user": "payments",
+      "vhost": "/",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
+    }
+  ],
+  "topic_permissions": [],
+  "parameters": [],
+  "global_parameters": [],
+  "policies": [],
+  "queues": [
+    {
+      "name": "payments.new",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "payments.dlx",
+        "x-dead-letter-routing-key": "payments.failed"
+      }
+    },
+    {
+      "name": "payments.dlq",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    }
+  ],
+  "exchanges": [
+    {
+      "name": "payments",
+      "vhost": "/",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    },
+    {
+      "name": "payments.dlx",
+      "vhost": "/",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    }
+  ],
+  "bindings": [
+    {
+      "source": "payments",
+      "vhost": "/",
+      "destination": "payments.new",
+      "destination_type": "queue",
+      "routing_key": "payments.new",
+      "arguments": {}
+    },
+    {
+      "source": "payments.dlx",
+      "vhost": "/",
+      "destination": "payments.dlq",
+      "destination_type": "queue",
+      "routing_key": "payments.failed",
+      "arguments": {}
+    }
+  ]
+}

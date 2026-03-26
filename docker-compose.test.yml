@@ -1,0 +1,8 @@
+
+services:
+  tests:
+    build: .
+    env_file:
+      - .env.example
+    command: >
+      sh -c "pip install --no-cache-dir -r requirements-dev.txt && pytest --cov=app --cov-report=term-missing --cov-report=html"
